@@ -1,0 +1,41 @@
+services:
+
+  # ===== Base de datos MySQL =====
+  mysql:
+    image: mysql:8.4
+    container_name: automotora-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_DATABASE: automotora_db
+      TZ: America/Santiago
+    ports:
+      # 3307 en tu PC -> 3306 en el contenedor (evita chocar con un MySQL local)
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_PASSWORD:-root}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ===== Backend Spring Boot =====
+  backend:
+    build: .
+    container_name: automotora-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # Dentro de Docker, MySQL se llama "mysql" (nombre del servicio)
+      DB_URL: jdbc:mysql://mysql:3306/automotora_db?createDatabaseIfNotExist=true&serverTimezone=America/Santiago&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      JWT_SECRET: ${JWT_SECRET:-clave-secreta-docker-automotora-duoc-2026-256bits-minimo}
+      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql_data:

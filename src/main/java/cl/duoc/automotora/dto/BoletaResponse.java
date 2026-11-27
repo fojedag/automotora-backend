@@ -1,0 +1,3 @@
+package cl.duoc.automotora.dto;
+import cl.duoc.automotora.entity.*; import java.time.LocalDateTime; import java.util.List;
+public record BoletaResponse(Long id, LocalDateTime fecha, Long total, EstadoBoleta estado, Long usuarioId, String usuarioNombre, String usuarioCorreo, List<DetalleBoletaResponse> detalles) { public static BoletaResponse fromEntity(Boleta b) { return new BoletaResponse(b.getId(), b.getFecha(), b.getTotal(), b.getEstado(), b.getUsuario().getId(), b.getUsuario().getNombre(), b.getUsuario().getCorreo(), b.getDetalles().stream().map(DetalleBoletaResponse::fromEntity).toList()); } }
