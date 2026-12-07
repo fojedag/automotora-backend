@@ -20,7 +20,7 @@ public class SecurityConfig {
                 .authenticationEntryPoint((rq, rs, ex) -> { rs.setStatus(401); rs.setContentType("application/json"); rs.getWriter().write("{\"status\":401,\"mensaje\":\"Token ausente o inválido.\"}"); })
                 .accessDeniedHandler((rq, rs, ex) -> { rs.setStatus(403); rs.setContentType("application/json"); rs.getWriter().write("{\"status\":403,\"mensaje\":\"Acceso denegado.\"}"); }))
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/api/v1/auth/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/h2-console/**").permitAll()
+                .requestMatchers("/api/v1/auth/**", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/productos", "/api/v1/productos/**", "/api/v1/categorias", "/api/v1/categorias/**").permitAll()
                 .requestMatchers("/api/v1/productos", "/api/v1/productos/**", "/api/v1/categorias", "/api/v1/categorias/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/api/v1/usuarios/me").authenticated()

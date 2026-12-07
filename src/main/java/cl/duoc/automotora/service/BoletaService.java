@@ -35,6 +35,7 @@ public class BoletaService {
     @Transactional public BoletaResponse cambiarEstado(Long id, EstadoBoleta estado) {
         Boleta b = bRepo.findById(id).orElseThrow(() -> new RecursoNoEncontradoException("Boleta no encontrada."));
         if (b.getEstado() == EstadoBoleta.ANULADA) throw new ConflictoNegocioException("La boleta ya está anulada.");
+        if (estado == EstadoBoleta.PAGADA && b.getEstado() != EstadoBoleta.PAGADA) throw new ConflictoNegocioException("Una boleta ya procesada no puede volver a PAGADA.");
         if (estado == EstadoBoleta.ANULADA) {
             for (DetalleBoleta d : b.getDetalles()) { Producto p = d.getProducto(); p.setStock(p.getStock() + d.getCantidad()); pRepo.save(p); }
         }

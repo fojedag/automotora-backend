@@ -48,4 +48,9 @@ class BoletaServiceTest {
         BoletaResponse res = svc.crearCompra("c@duoc.cl", new CrearBoletaRequest(List.of(new ItemBoletaRequest(10L, 1))));
         assertEquals(20490000L, res.total());
     }
+    @Test void unaBoletaEntregadaNoVuelveAPagada() {
+        Boleta b = new Boleta(); b.setEstado(EstadoBoleta.ENTREGADA);
+        when(bRepo.findById(1L)).thenReturn(Optional.of(b));
+        assertThrows(ConflictoNegocioException.class, () -> svc.cambiarEstado(1L, EstadoBoleta.PAGADA));
+    }
 }
